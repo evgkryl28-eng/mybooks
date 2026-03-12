@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dev Shop - Витрина товаров</title>
+    <style>
+        /* --- CSS STYLES --- */
+        
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --text-color: #333;
+            --bg-color: #f4f4f4;
+            --card-bg: #ffffff;
+            --accent-color: #e74c3c; /* Цвет для кнопки закрытия */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+
+        header h1 { margin: 0; }
+        header p { opacity: 0.8; }
+
+        /* Container for the Grid */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Product Grid Layout */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        /* Individual Product Card Styles */
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background-color: #ddd;
+        }
+
+        .card-content {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+            color: var(--secondary-color);
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+            flex-grow: 1;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .btn-view {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-view:hover {
+            background-color: #2980b9;
+        }
+
+        /* --- MODAL WINDOW STYLES --- */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            /* Анимация появления */
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+        }
+
+        /* Кнопка закрытия (крестик) */
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+            transition: color 0.2s;
+            z-index: 10;
+        }
+
+        .close-btn:hover { 
+            color: var(--accent-color); 
+        }
+
+        /* Carousel Styles */
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin-bottom: 20px;
+            background-color: #eee;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .carousel-slide {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+            animation: fade 0.5s;
+        }
+
+        .carousel-slide.active {
+            display: block;
+        }
+
+        @keyframes fade {
+            from {opacity: .4} 
+            to {opacity: 1}
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 18px;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+
+        .carousel-btn:hover { background-color: rgba(0,0,0,0.8); }
+        .prev-btn { left: 10px; }
+        .next-btn { right: 10px; }
+
+        .modal-details h2 { margin-top: 0; color: var(--secondary-color); }
+        .modal-details .full-price { font-size: 1.5rem; color: var(--primary-color); font-weight: bold; margin: 15px 0; }
+        
+        .btn-buy {
+            display: inline-block;
+            background-color: #27ae60;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn-buy:hover { background-color: #219150; }
+
+        /* Кнопка "Назад к товарам" внутри модального окна */
+        .back-to-products {
+            display: inline-block;
+            margin-top: 20px;
+            color: #666;
+            text-decoration: underline;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .back-to-products:hover { color: var(--accent-color); }
+
+    </style>
+</head>
+<body>
+
+    <!-- Header Section -->
+    <header>
+        <h1>Alice</h1>
+        <p>Учебные материалы и разработки</p>
+    </header>
+
+    <!-- Main Content: Product Grid -->
+    <div class="container">
+        <div class="product-grid">
+
+            <!-- PRODUCT CARD 1: Alice Chapter 2 -->
+            <div class="product-card">
+                <!-- Замените src на ссылку на ваше изображение -->
+                <img src="images/1.png" alt="Alice Chapter 2" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Alice Chapter 2</h3>
+                    <p class="card-desc">Уровень А2/В1 на платформе и в PDF</p>
+                    <div class="card-footer">
+                        <span class="price">350 руб</span>
+                        <!-- Кнопка вызывает функцию openModal с ID товара -->
+                        <button class="btn-view" onclick="openModal('alice_ch2')">Подробнее</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRODUCT CARD 2: Alice Chapter 3 -->
+            <div class="product-card">
+                <img src="images/2.png" alt="Alice Chapter 3" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Alice Chapter 3</h3>
+                    <p class="card-desc">Два формата - в PDF и на платформе Edvibe</p>
+                    <div class="card-footer">
+                        <span class="price">350 руб</span>
+                        <button class="btn-view" onclick="openModal('alice_ch3')">Подробнее</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRODUCT CARD 3: Alice Chapter 4 -->
+            <div class="product-card">
+                <img src="images/3.png" alt="Alice Chapter 4" class="card-image">
+                <div class="card-content">
+                    <h3 class="card-title">Alice Chapter 4</h3>
+                    <p class="card-desc">💙Reading 💗Грамматика в контексте 💙Письмо 💗Ключи</p>
+                    <div class="card-footer">
+                        <span class="price">200 руб</span>
+                        <button class="btn-view" onclick="openModal('alice_ch4')">Подробнее</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL WINDOW STRUCTURE -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <!-- Кнопка закрытия (крестик) -->
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            
+            <div class="carousel-container">
+                <!-- Кнопки переключения слайдов -->
+                <button class="carousel-btn prev-btn" onclick="moveSlide(-1)">&#10094;</button>
+                <button class="carousel-btn next-btn" onclick="moveSlide(1)">&#10095;</button>
+                
+                <!-- Сюда JavaScript вставит картинки -->
+                <div id="modalCarouselImages"></div>
+            </div>
+
+            <div class="modal-details">
+                <h2 id="modalTitle">Название товара</h2>
+                <p id="modalDesc">Описание товара...</p>
+                <p class="full-price" id="modalPrice">0 руб</p>
+                
+                <!-- КНОПКА КУПИТЬ -->
+                <!-- Вставьте вашу ссылку на оплату в data-buy-link в скрипте -->
+                <a href="#" id="modalBuyLink" class="btn-buy" target="_blank">Купить</a>
+                
+                <!-- Кнопка возврата к списку товаров -->
+                <br>
+                <span class="back-to-products" onclick="closeModal()">← Вернуться к товарам</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- --- JAVASCRIPT LOGIC --- -->
+    <script>
+        // НАСТРОЙКИ ТОВАРОВ
+        // Добавляйте новые товары сюда. ID (ключ) должен совпадать с тем, что в onclick="openModal('ID')"
+        const products = {
+            'alice_ch2': {
+                title: "Alice Chapter 2",
+                price: "350 руб",
+                description: "Уровень А2/В1. Материал доступен в двух форматах: интерактивная платформа и PDF файл для печати. Идеально подходит для самостоятельного изучения или работы в группе.",
+                images: [
+                    "images/1.png",
+                    
+                ],
+                buyLink: "https://payform.ru/u1aLphZ/" 
+            },
+            'alice_ch3': {
+                title: "Alice Chapter 3",
+                price: "350 руб",
+                description: "Продолжение серии. Два формата обучения: интерактивные задания на платформе Edvibe и классический PDF. Включает упражнения на лексику и грамматику.",
+                images: [
+                    "images/2.png",
+                    
+                ],
+                buyLink: "https://payform.ru/anaLpnP/"
+            },
+            'alice_ch4': {
+                title: "Alice Chapter 4",
+                price: "200 руб",
+                description: "Комплексный материал: Reading (Чтение), Грамматика в контексте, Письмо и Ключи для самопроверки. Отличный ресурс для закрепления навыков.",
+                images: [
+                    "images/3.png",
+                    
+                ],
+                buyLink: "https://payform.ru/lhaLptA/"
+            }
+        };
+
+        let currentSlideIndex = 0;
+        let currentProductImages = [];
+
+        // Функция открытия модального окна
+        function openModal(productId) {
+            const product = products[productId];
+            if (!product) return;
+
+            // Заполняем данные в модальном окне
+            document.getElementById('modalTitle').innerText = product.title;
+            document.getElementById('modalDesc').innerText = product.description;
+            document.getElementById('modalPrice').innerText = product.price;
+            document.getElementById('modalBuyLink').href = product.buyLink;
+
+            // Настройка карусели
+            currentProductImages = product.images;
+            currentSlideIndex = 0; 
+            const carouselContainer = document.getElementById('modalCarouselImages');
+            carouselContainer.innerHTML = ''; // Очищаем старые картинки
+
+            // Создаем элементы изображений
+            product.images.forEach((imgSrc, index) => {
+                const img = document.createElement('img');
+                img.src = imgSrc;
+                img.className = index === 0 ? 'carousel-slide active' : 'carousel-slide';
+                carouselContainer.appendChild(img);
+            });
+
+            // Показываем модальное окно
+            const modal = document.getElementById('productModal');
+            modal.style.display = 'flex';
+            // Небольшая задержка для плавной анимации opacity
+            setTimeout(() => {
+                modal.classList.add('show');
+            }, 10);
+            
+            // Блокируем прокрутку основной страницы
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Функция закрытия модального окна
+        function closeModal() {
+            const modal = document.getElementById('productModal');
+            modal.classList.remove('show');
+            
+            // Ждем окончания анимации перед скрытием
+            setTimeout(() => {
+                modal.style.display = 'none';
+            }, 300);
+
+            // Возвращаем прокрутку странице
+            document.body.style.overflow = 'auto';
+        }
+
+        // Закрытие при клике вне области контента (на темный фон)
+        window.onclick = function(event) {
+            const modal = document.getElementById('productModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Логика переключения слайдов
+        function moveSlide(n) {
+            const slides = document.getElementsByClassName('carousel-slide');
+            if (slides.length === 0) return;
+
+            // Убираем класс active у текущего слайда
+            slides[currentSlideIndex].classList.remove('active');
+
+            // Вычисляем новый индекс
+            currentSlideIndex += n;
+            if (currentSlideIndex >= slides.length) {
+                currentSlideIndex = 0; // Зацикливание к началу
+            } else if (currentSlideIndex < 0) {
+                currentSlideIndex = slides.length - 1; // Зацикливание к концу
+            }
+
+            // Добавляем класс active новому слайду
+            slides[currentSlideIndex].classList.add('active');
+        }
+    </script>
+</body>
+</html>
